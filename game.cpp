@@ -1,13 +1,13 @@
 #include <iostream>
 #include <iomanip> //untuk atur lebar ruang pada format penulisan setw()
 #include <windows.h> //untuk keperluan character 
-#include <cstdlib> //untuk keperluan cls
+#include <cstdlib> //untuk keperluan cls dan system pause
 #include <ctime> //untuk keperluan random pelanggan
 #include "game.h"
 
 using namespace std;
 
-void startGame(ListBarang &B, ListPelanggan &P){
+void startGame(ListBarang &B, ListPelanggan &P, int money, int day){
 //F.S terdefinisi string decision sebagai inputan yang mewakili aksi user
 //I.S Menampilkan judul dan opsi game
 
@@ -35,16 +35,14 @@ void startGame(ListBarang &B, ListPelanggan &P){
     cout << spasi << "Choose your action: " ;
     cin >> decision ;
 
-    int money = 50;
-
     if (decision == 1) {
-        openShop(B, P, 1, money);
+        openShop(B, P, day, money);
     }else if (decision == 2) {
-        manageInventory(B, P);
+        manageInventory(B, P, money, day);
     }else if (decision == 3){
         exit(0);
     }else{
-        startGame(B, P);
+        startGame(B, P, day, money);
     }
 }
 
@@ -123,13 +121,13 @@ void nextDay(int day, int revenue, int money, ListBarang B, ListPelanggan P, int
     cout << spasi << "Ending balance : $" << revenue + startingBalance << endl;
 
     cout << " " << endl;
-    cout << spasi << "Sold today : " << endl;
+    cout << spasi << "Sales history : " << endl;
     displayRelasi(B);
 
     cout << " " << endl;
-    displayListBarang(B);
     cout << spasi << "Day " << day+1 << " is about to begin!" << endl;
     cout << spasi << "Get ready to open your shop and welcome new customers 🍒" << endl;
+    displayListBarang(B);
     cout << " " << endl;
 
     int decision;
@@ -142,7 +140,7 @@ void nextDay(int day, int revenue, int money, ListBarang B, ListPelanggan P, int
     if (decision == 1) {
         openShop(B, P, day+1, money);
     }else if (decision == 2){
-        startGame(B, P);
+        startGame(B, P, money, day);
     }
 }
 
@@ -197,12 +195,12 @@ void serveCustomer(ListBarang &B, ListPelanggan &P, adrBarang b, adrPelanggan k,
 
         cin >> decision;
         if (decision == 2) {
-            manageInventory(B, P);
+            manageInventory(B, P, money, day);
         }
     }
 }
 
-void manageInventory(ListBarang &B, ListPelanggan &P) {
+void manageInventory(ListBarang &B, ListPelanggan &P, int money, int day) {
     int choice;
     int id, tambahStock, hargaBaru, harga, stok;
     string nama;
@@ -244,7 +242,7 @@ void manageInventory(ListBarang &B, ListPelanggan &P) {
         }
         cout << spasi;
         system("pause");
-        manageInventory(B, P);
+        manageInventory(B, P, money, day);
     }else if (choice == 2) {
         if (B.first == nullptr){
             cout << spasi << "Inventory is empty 🥺" << endl;
@@ -267,7 +265,7 @@ void manageInventory(ListBarang &B, ListPelanggan &P) {
         }
         cout << spasi;
         system("pause");
-        manageInventory(B, P);
+        manageInventory(B, P, money, day);
     }else if (choice == 3){
         cout << spasi << "Enter new item ID: ";
         cin >> id;
@@ -289,7 +287,7 @@ void manageInventory(ListBarang &B, ListPelanggan &P) {
         }
         cout << spasi;
         system("pause");
-        manageInventory(B, P);
+        manageInventory(B, P, money, day);
     }else if (choice == 4){
         if (B.first == nullptr){
             cout << spasi << "Inventory is empty 🥺" << endl;
@@ -325,11 +323,11 @@ void manageInventory(ListBarang &B, ListPelanggan &P) {
         }
         cout << spasi;
         system("pause");
-        manageInventory(B, P);
+        manageInventory(B, P, money, day);
     }else if (choice == 5){
-        startGame(B, P);
+        startGame(B, P, money, day);
     }else{
-        manageInventory(B, P);
+        manageInventory(B, P, money, day);
     }
     
 }     
@@ -373,6 +371,7 @@ void addElemenBarang(adrBarang p, ListBarang &B) {
         }
         q->next = p;
         B.last = p;
+        p->prev = q;
     }
 }
 
@@ -394,12 +393,12 @@ void displayListBarang(ListBarang B){
     string spasi;
     spasi = "                                        ";
     k = B.first;
-    cout << spasi << "┌────────────────────────────────────────┐" << endl;
+    cout << spasi << "┌───────────────────────────────────────┐" << endl;
     while (k != nullptr) {
         cout << spasi << left << setw(3) << "│ " << k->info.idBarang << " " << "│ " << left << setw(10) << k->info.namaBarang << "│ Cost:" << setw(5) << k->info.harga << "│ Stock: " << setw(3) << k->info.stok << "│" << endl;
         k = k->next;
     }
-    cout << spasi << "└────────────────────────────────────────┘" << endl;
+    cout << spasi << "└───────────────────────────────────────┘" << endl;
     cout << endl;
 
 
@@ -449,17 +448,18 @@ adrBarang randomBarang(ListBarang B) {
 void deleteBarang(ListBarang &B, int id) {
     adrBarang p;
 
-    p = B.first;
-    while (p!=nullptr && p->info.idBarang!=id) {
-        p = p->next;
-    }
+    p = searchBarang(B, id);
 
     if (p==nullptr) {
         cout << "Barang tidak ditemukan" << endl;
-    }else {
-        p->prev->next = p->next;
+    }else if (p == B.first){
+       B.first = p->next;
+       p->next->prev = nullptr;
+       p->next = nullptr;
+    }else if (p == B.last) {
+        B.last = p->prev;
+        p->prev->next = nullptr;
         p->prev = nullptr;
-        p->next = nullptr;
     }
 }
 
@@ -501,6 +501,7 @@ void addElemenPelanggan(adrPelanggan p, ListPelanggan &P) {
         }
         q->next = p;
         P.last = p;
+        p->prev = q;
     }
 }
 
@@ -571,14 +572,17 @@ void displayRelasi(ListBarang B) {
 
     spasi = "                                        ";
     b = B.first;
+    cout << spasi << "┌───────────────────────────────────────┐" << endl;
     while (b!=nullptr) {
         adrRelasi r;
 
         r = b->nextRelasi;
         while (r!=nullptr) {
-            cout << spasi << r->nextPelanggan->info.namaPelanggan << " " << r->info.jumlahBarang << " " << r->nextBarang->info.namaBarang << endl;
+            cout << spasi << "│ " << left << setw(10) << r->nextPelanggan->info.namaPelanggan << ": " << r->info.jumlahBarang << " " << left << setw(24) << r->nextBarang->info.namaBarang << "│ " << endl;
             r = r->next; 
         }
         b = b->next;
     }
+    cout << spasi << "└───────────────────────────────────────┘" << endl;
+    cout << endl;
 }
