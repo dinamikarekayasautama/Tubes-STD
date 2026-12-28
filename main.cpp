@@ -12,10 +12,13 @@ int main () {
     ListBarang B;
     ListPelanggan P;
 
+    int day = 1;
+    int money = 50;
+
     srand(time(0));
     createListBarang(B);
     createListPelanggan(P);
     susunInventoryAwal(B);
     susunanPelanggan(P);
-    startGame(B, P);
+    startGame(B, P, money, day);
 }
