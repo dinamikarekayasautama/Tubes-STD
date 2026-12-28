@@ -55,10 +55,10 @@ struct ListPelanggan {
 };
 
 //----------Fungsi-fungsi utk game----------//
-void startGame(ListBarang &L, ListPelanggan &P);
+void startGame(ListBarang &B, ListPelanggan &P, int money, int day);
 void cls();
 void openShop(ListBarang &B, ListPelanggan &P, int day, int &money);
-void manageInventory(ListBarang &B, ListPelanggan &P);
+void manageInventory(ListBarang &B, ListPelanggan &P, int money, int day);
 void susunInventoryAwal(ListBarang &B);
 void serveCustomer(ListBarang &B, ListPelanggan &P, adrBarang b, adrPelanggan p, int &money, int &revenue, int day);
 void nextDay(int day, int revenue, int money, ListBarang B, ListPelanggan P, int startingBalance);
