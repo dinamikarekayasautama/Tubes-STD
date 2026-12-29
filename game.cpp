@@ -42,7 +42,7 @@ void startGame(ListBarang &B, ListPelanggan &P, int money, int day){
     }else if (decision == 3){
         exit(0);
     }else{
-        startGame(B, P, day, money);
+        startGame(B, P, money, day);
     }
 }
 
@@ -145,13 +145,12 @@ void nextDay(int day, int revenue, int money, ListBarang B, ListPelanggan P, int
 }
 
 void serveCustomer(ListBarang &B, ListPelanggan &P, adrBarang b, adrPelanggan k, int &money, int &revenue, int day) {
-    adrBarang p;
     adrRelasi r;
     string spasi;
     int decision;
     
     spasi = "                                        ";
-    if (b->info.stok > 1) {
+    if (b->info.stok > 0) {
         r = searchElemenRelasi(b, k);
         if (r!=nullptr) {
             r->info.jumlahBarang = r->info.jumlahBarang + 1;
@@ -159,16 +158,9 @@ void serveCustomer(ListBarang &B, ListPelanggan &P, adrBarang b, adrPelanggan k,
             r = createElemenRelasi(b, k);
             addElemenRelasi(r, b);
         }
-        r = createElemenRelasi(b, k);
-        p = searchBarang(B, b->info.idBarang);
-        p->info.stok = p->info.stok - 1;
-        money = money + p->info.harga;
-        revenue = revenue + p->info.harga;
-    } else if (b->info.stok == 1) {
-        r = createElemenRelasi(b, k);
+        b->info.stok = b->info.stok - 1;
         money = money + b->info.harga;
         revenue = revenue + b->info.harga;
-        deleteBarang(B, b->info.idBarang);
     } else {
         cls();
 
@@ -395,7 +387,9 @@ void displayListBarang(ListBarang B){
     k = B.first;
     cout << spasi << "┌───────────────────────────────────────┐" << endl;
     while (k != nullptr) {
-        cout << spasi << left << setw(3) << "│ " << k->info.idBarang << " " << "│ " << left << setw(10) << k->info.namaBarang << "│ Cost:" << setw(5) << k->info.harga << "│ Stock: " << setw(3) << k->info.stok << "│" << endl;
+        if (k->info.stok > 0){
+            cout << spasi << setw(3) << "│ " << k->info.idBarang << " " << "│ " << setw(10) << left << k->info.namaBarang << "│ Cost:" << setw(5) << k->info.harga << "│ Stock: " << setw(3) << k->info.stok << "│" << endl;
+        }
         k = k->next;
     }
     cout << spasi << "└───────────────────────────────────────┘" << endl;
@@ -518,7 +512,7 @@ adrPelanggan createElemenPelanggan(int idPelanggan, string namaPelanggan) {
 }
 
 adrPelanggan randomPelanggan(ListPelanggan P) {
-    int random = rand() % 5;
+    int random = rand() % 5; 
     adrPelanggan p;
 
     p = P.first;
